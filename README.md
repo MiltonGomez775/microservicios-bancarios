@@ -202,6 +202,9 @@ La validación de los endpoints se hace con Postman, por eso no se usa Karate.
 
 Sin Docker hace falta Java 21.
 
+En Linux y macOS, si `./gradlew` da «permission denied» (pasa al descomprimir un `.zip`), ejecuta
+`chmod +x gradlew` o usa `sh gradlew build`.
+
 ```bash
 ./gradlew build
 ```
