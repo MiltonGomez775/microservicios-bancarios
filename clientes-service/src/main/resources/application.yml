@@ -4,6 +4,13 @@ server:
 spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    security:
+      protocol: SASL_PLAINTEXT
+    properties:
+      "[sasl.mechanism]": PLAIN
+      "[sasl.jaas.config]": >-
+        org.apache.kafka.common.security.plain.PlainLoginModule required
+        username="clientes" password="${KAFKA_PASSWORD}";
     producer:
       acks: all
       properties:

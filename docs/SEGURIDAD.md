@@ -30,7 +30,10 @@ El administrador se define con `ADMIN_USER` y `ADMIN_PASSWORD`. El cliente entra
 
 - Un token ya emitido sigue valiendo hasta que expira, aunque el cliente se desactive.
 - El contador de intentos vive en memoria: no se comparte entre réplicas y se pierde al reiniciar.
-- Kafka va sin autenticación ni cifrado (solo en la red local); en producción, SASL y TLS.
+- Kafka exige usuario por servicio y permisos por topic (ACL), pero sin cifrado: la clave viaja
+  en claro dentro de la red local. En producción, TLS (`SASL_SSL`) o mTLS.
+- El aviso `EVENTO_EN_DLT` es un log: falta conectarlo a una alerta. Los eventos apartados se
+  revisan y reenvían a mano.
 - Los eventos llevan solo identificador, nombre y estado. La tabla `outbox` no se depura todavía.
 - Si un cliente se desactiva, `cuentas-service` se entera con un pequeño retraso.
 - El bloqueo permite que un tercero bloquee temporalmente a un usuario fallando a propósito.
