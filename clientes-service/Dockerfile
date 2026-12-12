@@ -16,4 +16,4 @@ RUN useradd --system --no-create-home app
 COPY --from=build /workspace/clientes-service/build/libs/*.jar app.jar
 USER app
 EXPOSE 8081
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
