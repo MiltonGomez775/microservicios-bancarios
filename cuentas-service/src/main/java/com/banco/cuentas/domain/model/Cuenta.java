@@ -2,6 +2,7 @@ package com.banco.cuentas.domain.model;
 
 import com.banco.cuentas.domain.exception.CuentaInactivaException;
 import com.banco.cuentas.domain.exception.DatoInvalidoException;
+import com.banco.cuentas.domain.exception.SaldoNoDisponibleException;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -86,6 +87,9 @@ public class Cuenta {
     }
 
     private static BigDecimal saldoResultante(BigDecimal saldo) {
+        if (saldo.signum() < 0) {
+            throw new SaldoNoDisponibleException();
+        }
         return Dinero.normalizar(saldo, "saldo");
     }
 

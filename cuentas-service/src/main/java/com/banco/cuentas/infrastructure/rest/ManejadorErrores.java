@@ -7,6 +7,7 @@ import com.banco.cuentas.domain.exception.CuentaNoEncontradaException;
 import com.banco.cuentas.domain.exception.DatoInvalidoException;
 import com.banco.cuentas.domain.exception.MovimientoNoEncontradoException;
 import com.banco.cuentas.domain.exception.MovimientoNoModificableException;
+import com.banco.cuentas.domain.exception.SaldoNoDisponibleException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,7 +46,7 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     }
 
     /** La petición es correcta, pero una regla del negocio la impide. */
-    @ExceptionHandler(CuentaInactivaException.class)
+    @ExceptionHandler({SaldoNoDisponibleException.class, CuentaInactivaException.class})
     ProblemDetail reglaDeNegocio(RuntimeException error) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, error.getMessage());
     }

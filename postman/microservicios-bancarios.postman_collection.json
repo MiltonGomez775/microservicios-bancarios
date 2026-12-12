@@ -1300,6 +1300,40 @@
                                                   }
                                   },
                                   {
+                                      "name":  "cuenta-movimiento saldo no disponible",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027responde 422\u0027, () =\u003e pm.response.to.have.status(422));",
+                                                                                    "pm.test(\u0027detail = Saldo no disponible\u0027, () =\u003e pm.expect(pm.response.json().detail).to.eql(\u0027Saldo no disponible\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{cuentas}}/api/movimientos",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"numeroCuenta\":\"496825\",\"valor\":-1}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  }
+                                  },
+                                  {
                                       "name":  "cuenta-movimiento valor cero",
                                       "event":  [
                                                     {
@@ -1434,6 +1468,40 @@
                                       "request":  {
                                                       "method":  "GET",
                                                       "url":  "{{cuentas}}/api/movimientos/{{movimientoId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "cuenta-movimiento corregir sin saldo",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027responde 422\u0027, () =\u003e pm.response.to.have.status(422));",
+                                                                                    "pm.test(\u0027detail = Saldo no disponible\u0027, () =\u003e pm.expect(pm.response.json().detail).to.eql(\u0027Saldo no disponible\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "url":  "{{cuentas}}/api/movimientos/{{movimientoId}}",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"valor\":-5000}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
                                                   }
                                   },
                                   {
