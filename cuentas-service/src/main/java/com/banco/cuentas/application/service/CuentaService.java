@@ -2,11 +2,14 @@ package com.banco.cuentas.application.service;
 
 import com.banco.cuentas.application.port.in.GestionarCuentas;
 import com.banco.cuentas.application.port.in.Solicitante;
+import com.banco.cuentas.application.port.out.ClienteReferenciaRepository;
 import com.banco.cuentas.application.port.out.CuentaRepository;
 import com.banco.cuentas.application.port.out.Pagina;
 import com.banco.cuentas.application.port.out.Transaccion;
+import com.banco.cuentas.domain.exception.ClienteNoDisponibleException;
 import com.banco.cuentas.domain.exception.CuentaDuplicadaException;
 import com.banco.cuentas.domain.exception.CuentaNoEncontradaException;
+import com.banco.cuentas.domain.model.ClienteReferencia;
 import com.banco.cuentas.domain.model.Cuenta;
 import com.banco.cuentas.domain.model.TipoCuenta;
 import java.math.BigDecimal;
@@ -16,15 +19,21 @@ public class CuentaService implements GestionarCuentas {
 
     private final CuentaRepository cuentas;
     private final Transaccion transaccion;
+    private final ClienteReferenciaRepository clientes;
 
-    public CuentaService(CuentaRepository cuentas, Transaccion transaccion) {
+    public CuentaService(CuentaRepository cuentas, Transaccion transaccion,
+            ClienteReferenciaRepository clientes) {
         this.cuentas = cuentas;
         this.transaccion = transaccion;
+        this.clientes = clientes;
     }
 
     @Override
     public Cuenta crear(String numeroCuenta, UUID clienteId, TipoCuenta tipo,
             BigDecimal saldoInicial, boolean estado) {
+        clientes.buscar(clienteId)
+                .filter(ClienteReferencia::estado)
+                .orElseThrow(ClienteNoDisponibleException::new);
         if (cuentas.existe(numeroCuenta)) {
             throw new CuentaDuplicadaException();
         }

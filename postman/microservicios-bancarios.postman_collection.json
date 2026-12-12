@@ -851,6 +851,16 @@
                                                                        "type":  "text/javascript"
                                                                    },
                                                         "listen":  "test"
+                                                    },
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "// Los clientes llegan por Kafka: se da un margen antes de crear sus cuentas.",
+                                                                                    "setTimeout(() =\u003e {}, 3000);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "prerequest"
                                                     }
                                                 ],
                                       "request":  {
@@ -1156,6 +1166,39 @@
                                       "request":  {
                                                       "method":  "GET",
                                                       "url":  "{{cuentas}}/api/cuentas/000000"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "cuenta-crear con cliente inexistente",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027responde 422\u0027, () =\u003e pm.response.to.have.status(422));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{cuentas}}/api/cuentas",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"numeroCuenta\":\"111111\",\"clienteId\":\"00000000-0000-0000-0000-000000000000\",\"tipo\":\"AHORROS\",\"saldoInicial\":10,\"estado\":true}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
                                                   }
                                   }
                               ]
@@ -1640,7 +1683,77 @@
                               ]
                  },
                  {
-                     "name":  "7. Permisos de cuentas",
+                     "name":  "7. Reportes",
+                     "item":  [
+                                  {
+                                      "name":  "cuenta-reporte estado de cuenta Marianela",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027responde 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027cliente = Marianela Montalvo\u0027, () =\u003e pm.expect(pm.response.json().cliente).to.eql(\u0027Marianela Montalvo\u0027));",
+                                                                                    "pm.test(\u0027trae sus dos cuentas\u0027, () =\u003e pm.expect(pm.response.json().cuentas.length).to.eql(2));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{cuentas}}/api/reportes?fecha=2022-02-01,2022-02-28\u0026cliente={{marianelaId}}",
+                                                      "header":  [
+
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "cuenta-reporte rango invalido",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027responde 400\u0027, () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{cuentas}}/api/reportes?fecha=2022-02-28\u0026cliente={{marianelaId}}",
+                                                      "header":  [
+
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "cuenta-reporte cliente inexistente",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027responde 404\u0027, () =\u003e pm.response.to.have.status(404));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{cuentas}}/api/reportes?fecha=2022-02-01,2022-02-28\u0026cliente=00000000-0000-0000-0000-000000000000",
+                                                      "header":  [
+
+                                                                 ]
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "8. Permisos de cuentas",
                      "item":  [
                                   {
                                       "name":  "cuenta-sin token",
@@ -1779,6 +1892,37 @@
                                                                                },
                                                                    "mode":  "raw"
                                                                },
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{tokenCliente}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "cuenta-Jose no ve el reporte de Marianela",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027responde 404\u0027, () =\u003e pm.response.to.have.status(404));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{cuentas}}/api/reportes?fecha=2022-02-01,2022-02-28\u0026cliente={{marianelaId}}",
+                                                      "header":  [
+
+                                                                 ],
                                                       "auth":  {
                                                                    "bearer":  [
                                                                                   {

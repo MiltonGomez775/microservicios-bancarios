@@ -3,6 +3,8 @@ package com.banco.cuentas.infrastructure.persistence;
 import com.banco.cuentas.application.port.out.MovimientoRepository;
 import com.banco.cuentas.application.port.out.Pagina;
 import com.banco.cuentas.domain.model.Movimiento;
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -42,5 +44,15 @@ public class MovimientoRepositoryAdapter implements MovimientoRepository {
         return new Pagina<>(
                 resultado.map(MovimientoEntity::aDominio).getContent(),
                 pagina, tamano, resultado.getTotalElements());
+    }
+
+    @Override
+    public List<Movimiento> entre(
+            List<String> numerosCuenta, OffsetDateTime desde, OffsetDateTime antesDe) {
+        return numerosCuenta.isEmpty()
+                ? List.of()
+                : jpa.entre(numerosCuenta, desde, antesDe).stream()
+                        .map(MovimientoEntity::aDominio)
+                        .toList();
     }
 }

@@ -1,6 +1,7 @@
 package com.banco.cuentas.infrastructure.persistence;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -19,6 +20,8 @@ interface CuentaJpaRepository extends JpaRepository<CuentaEntity, Long> {
     Optional<CuentaEntity> bloquear(String numeroCuenta);
 
     boolean existsByNumeroCuenta(String numeroCuenta);
+
+    List<CuentaEntity> findByClienteIdOrderById(UUID clienteId);
 
     Page<CuentaEntity> findByClienteId(UUID clienteId, Pageable pagina);
 }

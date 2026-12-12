@@ -2,6 +2,12 @@ server:
   port: 8082
 
 spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: cuentas-service
+      # Un servicio nuevo lee los eventos desde el principio.
+      auto-offset-reset: earliest
   application:
     name: cuentas-service
   datasource:
@@ -30,3 +36,8 @@ app:
     emisor: clientes-service
     audiencia: microservicios-bancarios
     duracion: 15m
+
+logging:
+  level:
+    # Al fallar un envío, este registro escribiría el mensaje completo (datos del cliente).
+    org.springframework.kafka.support.LoggingProducerListener: "off"
