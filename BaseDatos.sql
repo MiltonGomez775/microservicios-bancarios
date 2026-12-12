@@ -78,3 +78,34 @@ CREATE TABLE cliente_referencia (
     estado         BOOLEAN      NOT NULL,
     version_evento BIGINT       NOT NULL
 );
+
+-- ---------- datos de ejemplo ----------
+-- Un cliente de demostración. Los del enunciado se crean desde la colección de
+-- Postman, por eso no se cargan aquí. Usuario 1799999999, contraseña 1234.
+\connect clientes_db
+
+WITH demo AS (
+    INSERT INTO persona (nombre, genero, edad, identificacion, direccion, telefono)
+    VALUES ('Cliente Demo', 'OTRO', 30, '1799999999', 'Quito', '0990000000')
+    RETURNING id
+)
+INSERT INTO cliente (persona_id, cliente_id, contrasena, estado)
+SELECT id, 'de000000-0000-4000-8000-000000000001',
+       '$2a$12$ra050K/fQzZbvJG5WewSpuuZxrWu2Km.N0T4Uf52ZiLuNOfexheH.', TRUE
+FROM demo;
+
+\connect cuentas_db
+
+-- Copia que normalmente llega por Kafka.
+INSERT INTO cliente_referencia (cliente_id, nombre, estado, version_evento)
+VALUES ('de000000-0000-4000-8000-000000000001', 'Cliente Demo', TRUE, 0);
+
+INSERT INTO cuenta (numero_cuenta, cliente_id, tipo, saldo_inicial, saldo_disponible, estado)
+VALUES ('900001', 'de000000-0000-4000-8000-000000000001', 'AHORROS', 1000, 1150, TRUE),
+       ('900002', 'de000000-0000-4000-8000-000000000001', 'CORRIENTE', 500, 500, TRUE);
+
+INSERT INTO movimiento (movimiento_id, numero_cuenta, fecha, tipo, valor, saldo)
+VALUES ('de000000-0000-4000-8000-000000000101', '900001', '2022-02-01 10:00:00-05',
+        'DEPOSITO', 400, 1400),
+       ('de000000-0000-4000-8000-000000000102', '900001', '2022-02-05 15:30:00-05',
+        'RETIRO', -250, 1150);
