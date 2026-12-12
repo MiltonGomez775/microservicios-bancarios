@@ -121,7 +121,7 @@ Estado de cuenta de Marianela Montalvo después de ejecutar la colección de Pos
 Retiro sin fondos, `422` en formato `ProblemDetail`:
 
 ```json
-{"detail":"Saldo no disponible","instance":"/api/movimientos","status":422,"title":"Unprocessable Content","fecha":"2026-12-12T17:03:50-05:00"}
+{"detail":"Saldo no disponible","instance":"/api/movimientos","status":422,"title":"Unprocessable Content","codigo":"SALDO_NO_DISPONIBLE","fecha":"2026-12-12T17:38:48-05:00"}
 ```
 
 ## Funcionalidades del enunciado
@@ -266,7 +266,12 @@ Base: `http://localhost:8082/api`. Usa el mismo token que entrega `clientes-serv
 Reglas:
 
 - Si un retiro o una corrección deja el saldo en negativo, responde 422 con `Saldo no disponible`
-  y no se guarda nada.
+  y el código `SALDO_NO_DISPONIBLE`, y no se guarda nada. Un retiro que deja el saldo en 0 sí
+  se permite. Ejemplo (retirar 0.01 de la cuenta `495878`, que tiene saldo 0):
+
+  ```json
+  {"detail":"Saldo no disponible","instance":"/api/movimientos","status":422,"title":"Unprocessable Content","codigo":"SALDO_NO_DISPONIBLE","fecha":"2026-12-12T17:38:48-05:00"}
+  ```
 - El saldo solo cambia con movimientos; la fila de la cuenta se bloquea para que dos
   operaciones simultáneas no la descuadren.
 - Solo se puede corregir el último movimiento de una cuenta; se guarda el valor original.
@@ -304,6 +309,9 @@ hora de Ecuador, máximo 366 días). `ADMIN` consulta cualquiera; `CLIENTE`, sol
   transacción, así que no se pierde si Kafka está caído. Lo que no se puede procesar se aparta.
 - **422 para saldo insuficiente:** la petición está bien formada, pero una regla del negocio la
   impide.
+- **Saldo no disponible (F3):** la regla vive en el dominio (`Cuenta`), un manejador central
+  traduce la excepción a 422 y el código `SALDO_NO_DISPONIBLE` permite a quien consume la API
+  no depender del texto.
 - **JWT:** `clientes-service` lo emite y `cuentas-service` solo lo valida, sin sesiones ni
   llamadas entre servicios.
 - **Borrado lógico de clientes:** se conserva el historial de sus cuentas.

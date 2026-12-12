@@ -1330,7 +1330,8 @@
               "script": {
                 "exec": [
                   "pm.test('responde 422', () => pm.response.to.have.status(422));",
-                  "pm.test('detail = Saldo no disponible', () => pm.expect(pm.response.json().detail).to.eql('Saldo no disponible'));"
+                  "pm.test('detail = Saldo no disponible', () => pm.expect(pm.response.json().detail).to.eql('Saldo no disponible'));",
+                  "pm.test('codigo = SALDO_NO_DISPONIBLE', () => pm.expect(pm.response.json().codigo).to.eql('SALDO_NO_DISPONIBLE'));"
                 ],
                 "type": "text/javascript"
               },

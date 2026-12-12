@@ -107,6 +107,7 @@ class ApiRestTest {
                         .content("{\"numeroCuenta\":\"225487\",\"valor\":-100.01}"))
                 .andExpect(status().is(422))
                 .andExpect(jsonPath("$.detail").value("Saldo no disponible"))
+                .andExpect(jsonPath("$.codigo").value("SALDO_NO_DISPONIBLE"))
                 .andExpect(jsonPath("$.fecha").exists());
     }
 
