@@ -1,0 +1,3 @@
+rootProject.name = 'microservicios-bancarios'
+
+include 'clientes-service', 'cuentas-service'

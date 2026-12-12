@@ -1,0 +1,44 @@
+{
+    "item":  [
+                 {
+                     "name":  "Salud clientes-service",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  {
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "protocol":  "http",
+                                                 "raw":  "http://localhost:8081/actuator/health",
+                                                 "port":  "8081",
+                                                 "path":  [
+                                                              "actuator",
+                                                              "health"
+                                                          ]
+                                             }
+                                 }
+                 },
+                 {
+                     "name":  "Salud cuentas-service",
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  {
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "protocol":  "http",
+                                                 "raw":  "http://localhost:8082/actuator/health",
+                                                 "port":  "8082",
+                                                 "path":  [
+                                                              "actuator",
+                                                              "health"
+                                                          ]
+                                             }
+                                 }
+                 }
+             ],
+    "info":  {
+                 "name":  "Microservicios bancarios",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             }
+}
