@@ -79,9 +79,63 @@ CREATE TABLE cliente_referencia (
     version_evento BIGINT       NOT NULL
 );
 
+-- ---------- datos del enunciado ----------
+-- Clientes y cuentas de los casos de uso. Los movimientos se registran desde Postman.
+-- Las contraseñas se guardan como hash BCrypt de coste 12.
+-- Si el script lo ejecuta otro cliente, debe leerlo en UTF-8 (por las tildes).
+\connect clientes_db
+
+-- José Lema: usuario 1710034065, contraseña 1234
+WITH nueva AS (
+    INSERT INTO persona (nombre, genero, edad, identificacion, direccion, telefono)
+    VALUES ('José Lema', 'MASCULINO', 35, '1710034065', 'Otavalo sn y principal', '098254785')
+    RETURNING id
+)
+INSERT INTO cliente (persona_id, cliente_id, contrasena, estado)
+SELECT id, 'a1000000-0000-4000-8000-000000000001',
+       '$2a$12$inumCLxzycHJSIhxxMsROer/uzZr4oXPY9HOoofICpIkhlhF85uD2', TRUE
+FROM nueva;
+
+-- Marianela Montalvo: usuario 1712345678, contraseña 5678
+WITH nueva AS (
+    INSERT INTO persona (nombre, genero, edad, identificacion, direccion, telefono)
+    VALUES ('Marianela Montalvo', 'FEMENINO', 31, '1712345678', 'Amazonas y NNUU', '097548965')
+    RETURNING id
+)
+INSERT INTO cliente (persona_id, cliente_id, contrasena, estado)
+SELECT id, 'a1000000-0000-4000-8000-000000000002',
+       '$2a$12$yj7fW0UnuIv0Rwb.PZD4qeMxgQjqrifa/pdvOdMujuiXEypUZvqA2', TRUE
+FROM nueva;
+
+-- Juan Osorio: usuario 1798765432, contraseña 1245
+WITH nueva AS (
+    INSERT INTO persona (nombre, genero, edad, identificacion, direccion, telefono)
+    VALUES ('Juan Osorio', 'MASCULINO', 42, '1798765432', '13 de junio y equinoccial', '098874587')
+    RETURNING id
+)
+INSERT INTO cliente (persona_id, cliente_id, contrasena, estado)
+SELECT id, 'a1000000-0000-4000-8000-000000000003',
+       '$2a$12$ynl2gdZBmoqgM0yyftnMoeR1XKw0RZHiTxSudDH5nv6bQZ1QxajTi', TRUE
+FROM nueva;
+
+\connect cuentas_db
+
+-- Copia que normalmente llega por Kafka.
+INSERT INTO cliente_referencia (cliente_id, nombre, estado, version_evento)
+VALUES ('a1000000-0000-4000-8000-000000000001', 'José Lema', TRUE, 0),
+       ('a1000000-0000-4000-8000-000000000002', 'Marianela Montalvo', TRUE, 0),
+       ('a1000000-0000-4000-8000-000000000003', 'Juan Osorio', TRUE, 0);
+
+INSERT INTO cuenta (numero_cuenta, cliente_id, tipo, saldo_inicial, saldo_disponible, estado)
+VALUES ('478758', 'a1000000-0000-4000-8000-000000000001', 'AHORROS', 2000, 2000, TRUE),
+       ('225487', 'a1000000-0000-4000-8000-000000000002', 'CORRIENTE', 100, 100, TRUE),
+       ('495878', 'a1000000-0000-4000-8000-000000000003', 'AHORROS', 0, 0, TRUE),
+       ('496825', 'a1000000-0000-4000-8000-000000000002', 'AHORROS', 540, 540, TRUE),
+       ('585545', 'a1000000-0000-4000-8000-000000000001', 'CORRIENTE', 1000, 1000, TRUE);
+
 -- ---------- datos de ejemplo ----------
--- Un cliente de demostración. Los del enunciado se crean desde la colección de
--- Postman, por eso no se cargan aquí. Usuario 1799999999, contraseña 1234.
+-- Un cliente de demostración, con movimientos ya registrados.
+-- Usuario 1799999999, contraseña 1234.
 \connect clientes_db
 
 WITH demo AS (
