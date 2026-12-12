@@ -8,7 +8,7 @@ COPY clientes-service/build.gradle clientes-service/
 COPY cuentas-service/build.gradle cuentas-service/
 COPY cuentas-service/src cuentas-service/src
 RUN --mount=type=cache,target=/root/.gradle,sharing=locked \
-    ./gradlew :cuentas-service:bootJar --no-daemon
+    sh gradlew :cuentas-service:bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
