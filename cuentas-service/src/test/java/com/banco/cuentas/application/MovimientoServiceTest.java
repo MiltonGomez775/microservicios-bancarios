@@ -78,6 +78,21 @@ class MovimientoServiceTest {
     }
 
     @Test
+    void unaCorreccionSinSaldoNoGuardaNada() {
+        Movimiento retiro = cuenta.registrar(new BigDecimal("-50"), OffsetDateTime.now());
+        when(movimientos.buscar(retiro.getMovimientoId())).thenReturn(Optional.of(retiro));
+        when(cuentas.buscarParaActualizar("225487")).thenReturn(Optional.of(cuenta));
+        when(movimientos.ultimoDe("225487")).thenReturn(Optional.of(retiro));
+
+        assertThatThrownBy(() -> servicio.corregir(
+                retiro.getMovimientoId(), new BigDecimal("-100.01")))
+                .isInstanceOf(SaldoNoDisponibleException.class);
+        assertThat(cuenta.getSaldoDisponible()).isEqualByComparingTo("50");
+        verify(cuentas, never()).guardar(any());
+        verify(movimientos, never()).guardar(any());
+    }
+
+    @Test
     void sinSaldoNoSeGuardaNada() {
         when(cuentas.buscarParaActualizar("225487")).thenReturn(Optional.of(cuenta));
 
