@@ -206,6 +206,15 @@ Sin Docker hace falta Java 21.
 ./gradlew build
 ```
 
+Para ejecutar solo una parte:
+
+```bash
+./gradlew :clientes-service:test                          # pruebas de clientes-service
+./gradlew :cuentas-service:test                           # pruebas de cuentas-service
+./gradlew :clientes-service:test --tests '*ClienteTest'   # F5: prueba unitaria de Cliente
+./gradlew :cuentas-service:test --tests '*ApiRestTest'    # capa REST (sin Docker)
+```
+
 - **Unitarias:** dominio (`ClienteTest`, `CuentaTest`), casos de uso, outbox y reglas de
   arquitectura.
 - **Capa REST:** `ApiRestTest` comprueba el 422, el aislamiento entre clientes y el 401. No
