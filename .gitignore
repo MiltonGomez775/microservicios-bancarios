@@ -10,7 +10,9 @@ build/
 .classpath
 .project
 .settings/
-out/
+# Solo en la raíz y en cada módulo: "out/" a secas también ocultaba los paquetes port/out.
+/out/
+/*/out/
 bin/
 
 # Secretos locales

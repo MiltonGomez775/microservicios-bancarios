@@ -9,21 +9,57 @@ Dos microservicios en Java 21 y Spring Boot, con arquitectura limpia.
 
 Infraestructura: PostgreSQL (puerto 5433 en el equipo) y Kafka (9092).
 
+## Funcionalidades del enunciado
+
+| | Qué pide | Dónde está |
+|---|---|---|
+| F1 | CRUD de cliente; crear, consultar y actualizar cuentas y movimientos | `/api/clientes`, `/api/cuentas`, `/api/movimientos` |
+| F2 | Registro de movimientos y actualización del saldo | `POST /api/movimientos` |
+| F3 | Alerta «Saldo no disponible» | Error 422 |
+| F4 | Estado de cuenta por fechas y cliente | `GET /api/reportes` |
+| F5 | Prueba unitaria de Cliente | `ClienteTest` |
+| F6 | Prueba de integración | `EstadoCuentaIntegracionTest` |
+| F7 | Despliegue en contenedores | `docker-compose.yml` |
+
+Cada servicio se divide en `domain` (reglas, sin frameworks), `application` (casos de uso y
+puertos) e `infrastructure` (REST, base de datos, Kafka, seguridad). Las pruebas de ArchUnit
+comprueban esa separación.
+
 ## Levantar en Docker
 
+Requisitos: Docker Desktop (o Docker Engine con Compose v2) y libres los puertos 8081, 8082,
+5433 y 9092. No hace falta tener Java instalado.
+
 ```bash
+git clone https://github.com/MiltonGomez775/microservicios-bancarios.git
+cd microservicios-bancarios
 cp .env.example .env
 docker compose up --build -d --wait
 ```
 
-En PowerShell, `Copy-Item .env.example .env`.
+En PowerShell, `Copy-Item .env.example .env`. La primera vez tarda unos minutos.
 
 Comprobación: `http://localhost:8081/actuator/health` y
 `http://localhost:8082/actuator/health` responden `{"status":"UP"}`.
-La colección de Postman está en `postman/`.
 
 Para detener: `docker compose down`. Con `-v` también borra los datos y
 `BaseDatos.sql` se ejecuta de nuevo al siguiente arranque.
+
+## Probar con Postman
+
+Importa `postman/microservicios-bancarios.postman_collection.json` y ejecuta la colección
+completa y en orden (*Run collection*). Crea los clientes, cuentas y movimientos del enunciado,
+así que necesita que no existan: para repetirla, `docker compose down -v` y vuelve a levantar.
+
+## Datos de ejemplo
+
+`BaseDatos.sql` crea el esquema y un cliente de demostración, distinto de los del enunciado:
+
+- Usuario `1799999999`, contraseña `1234`, `clienteId` `de000000-0000-4000-8000-000000000001`.
+- Cuentas `900001` (con dos movimientos de febrero de 2022) y `900002`.
+
+Con el token de ese cliente o del administrador:
+`GET http://localhost:8082/api/reportes?fecha=2022-02-01,2022-02-28&cliente=de000000-0000-4000-8000-000000000001`
 
 ## Compilar y probar
 
