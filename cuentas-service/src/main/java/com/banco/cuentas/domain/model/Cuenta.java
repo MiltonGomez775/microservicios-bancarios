@@ -53,7 +53,13 @@ public class Cuenta {
                 saldoInicial, saldoDisponible, estado);
     }
 
-    /** Aplica un depósito o retiro y devuelve el movimiento que lo registra. */
+    /**
+     * Aplica un depósito o retiro y devuelve el movimiento que lo registra.
+     *
+     * @throws SaldoNoDisponibleException si el saldo resultante sería negativo
+     * @throws CuentaInactivaException si la cuenta está inactiva
+     * @throws DatoInvalidoException si el valor es cero o no es un importe válido
+     */
     public Movimiento registrar(BigDecimal valor, OffsetDateTime fecha) {
         exigirActiva();
         BigDecimal importe = importeValido(valor);
@@ -64,6 +70,10 @@ public class Cuenta {
     /**
      * Corrige el valor del último movimiento de la cuenta y recalcula el saldo.
      * Quien llama debe garantizar que es el último.
+     *
+     * @throws SaldoNoDisponibleException si el saldo resultante sería negativo
+     * @throws CuentaInactivaException si la cuenta está inactiva
+     * @throws DatoInvalidoException si el valor es cero o no es un importe válido
      */
     public void corregir(Movimiento ultimo, BigDecimal nuevoValor, OffsetDateTime ahora) {
         exigirActiva();
@@ -87,6 +97,7 @@ public class Cuenta {
     }
 
     private static BigDecimal saldoResultante(BigDecimal saldo) {
+        // F3: nunca se permite saldo negativo; un retiro exacto que deja 0 sí es válido.
         if (saldo.signum() < 0) {
             throw new SaldoNoDisponibleException();
         }
