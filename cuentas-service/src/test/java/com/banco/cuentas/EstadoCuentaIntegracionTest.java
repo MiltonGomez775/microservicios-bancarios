@@ -103,18 +103,18 @@ class EstadoCuentaIntegracionTest {
 
         // La cuenta solo se puede abrir cuando el evento ya llegó.
         String cuenta = """
-                {"numeroCuenta":"225487","clienteId":"%s","tipo":"CORRIENTE",
+                {"numeroCuenta":"700001","clienteId":"%s","tipo":"CORRIENTE",
                  "saldoInicial":100,"estado":true}""".formatted(clienteId);
         await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
                 assertThat(post("/api/cuentas", admin, cuenta).statusCode()).isEqualTo(201));
 
         HttpResponse<String> deposito = post("/api/movimientos", admin,
-                "{\"numeroCuenta\":\"225487\",\"valor\":600}");
+                "{\"numeroCuenta\":\"700001\",\"valor\":600}");
         assertThat(deposito.statusCode()).isEqualTo(201);
         assertThat(leer(deposito).path("saldo").decimalValue()).isEqualByComparingTo("700");
 
         HttpResponse<String> sinSaldo = post("/api/movimientos", admin,
-                "{\"numeroCuenta\":\"225487\",\"valor\":-800}");
+                "{\"numeroCuenta\":\"700001\",\"valor\":-800}");
         assertThat(sinSaldo.statusCode()).isEqualTo(422);
         assertThat(leer(sinSaldo).path("detail").asString()).isEqualTo("Saldo no disponible");
 

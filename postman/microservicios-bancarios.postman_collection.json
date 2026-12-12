@@ -33,6 +33,30 @@
     {
       "key": "cuentas",
       "value": "http://localhost:8082"
+    },
+    {
+      "key": "joseId",
+      "value": "a1000000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "marianelaId",
+      "value": "a1000000-0000-4000-8000-000000000002"
+    },
+    {
+      "key": "juanId",
+      "value": "a1000000-0000-4000-8000-000000000003"
+    },
+    {
+      "key": "pruebaId",
+      "value": ""
+    },
+    {
+      "key": "identificacionPrueba",
+      "value": ""
+    },
+    {
+      "key": "numeroPrueba",
+      "value": ""
     }
   ],
   "item": [
@@ -124,85 +148,78 @@
       "name": "2. Clientes",
       "item": [
         {
-          "name": "cliente-crear Jose Lema",
+          "name": "cliente-consultar Jose Lema",
           "event": [
             {
+              "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('joseId', pm.response.json().clienteId);"
-                ],
-                "type": "text/javascript"
-              },
-              "listen": "test"
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nombre = José Lema', () => pm.expect(pm.response.json().nombre).to.eql('José Lema'));",
+                  "pm.test('estado = true', () => pm.expect(pm.response.json().estado).to.eql(true));"
+                ]
+              }
             }
           ],
           "request": {
-            "method": "POST",
-            "url": "{{clientes}}/api/clientes",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "raw": "{\"nombre\":\"José Lema\",\"genero\":\"MASCULINO\",\"edad\":35,\"identificacion\":\"1710034065\",\"direccion\":\"Otavalo sn y principal\",\"telefono\":\"098254785\",\"contrasena\":\"1234\",\"estado\":true}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              },
-              "mode": "raw"
-            }
+            "method": "GET",
+            "url": "{{clientes}}/api/clientes/{{joseId}}"
           }
         },
         {
-          "name": "cliente-crear Marianela Montalvo",
+          "name": "cliente-consultar Marianela Montalvo",
           "event": [
             {
+              "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('marianelaId', pm.response.json().clienteId);"
-                ],
-                "type": "text/javascript"
-              },
-              "listen": "test"
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nombre = Marianela Montalvo', () => pm.expect(pm.response.json().nombre).to.eql('Marianela Montalvo'));",
+                  "pm.test('estado = true', () => pm.expect(pm.response.json().estado).to.eql(true));"
+                ]
+              }
             }
           ],
           "request": {
-            "method": "POST",
-            "url": "{{clientes}}/api/clientes",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "raw": "{\"nombre\":\"Marianela Montalvo\",\"genero\":\"FEMENINO\",\"edad\":31,\"identificacion\":\"1712345678\",\"direccion\":\"Amazonas y NNUU\",\"telefono\":\"097548965\",\"contrasena\":\"5678\",\"estado\":true}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              },
-              "mode": "raw"
-            }
+            "method": "GET",
+            "url": "{{clientes}}/api/clientes/{{marianelaId}}"
           }
         },
         {
-          "name": "cliente-crear Juan Osorio",
+          "name": "cliente-consultar Juan Osorio",
           "event": [
             {
+              "listen": "test",
               "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nombre = Juan Osorio', () => pm.expect(pm.response.json().nombre).to.eql('Juan Osorio'));",
+                  "pm.test('estado = true', () => pm.expect(pm.response.json().estado).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{clientes}}/api/clientes/{{juanId}}"
+          }
+        },
+        {
+          "name": "cliente-crear cliente de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
                 "exec": [
                   "pm.test('responde 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('juanId', pm.response.json().clienteId);"
-                ],
-                "type": "text/javascript"
-              },
-              "listen": "test"
+                  "pm.collectionVariables.set('pruebaId', pm.response.json().clienteId);",
+                  "pm.collectionVariables.set('identificacionPrueba', pm.response.json().identificacion);"
+                ]
+              }
             }
           ],
           "request": {
@@ -215,7 +232,7 @@
               }
             ],
             "body": {
-              "raw": "{\"nombre\":\"Juan Osorio\",\"genero\":\"MASCULINO\",\"edad\":42,\"identificacion\":\"1798765432\",\"direccion\":\"13 de junio y equinoccial\",\"telefono\":\"098874587\",\"contrasena\":\"1245\",\"estado\":true}",
+              "raw": "{\"nombre\":\"Ana Prueba\",\"genero\":\"FEMENINO\",\"edad\":28,\"identificacion\":\"{{$timestamp}}\",\"direccion\":\"Quito\",\"telefono\":\"0990000000\",\"contrasena\":\"4321\",\"estado\":true}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -258,7 +275,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{clientes}}/api/clientes/{{joseId}}"
+            "url": "{{clientes}}/api/clientes/{{pruebaId}}"
           }
         },
         {
@@ -276,7 +293,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{clientes}}/api/clientes/{{joseId}}",
+            "url": "{{clientes}}/api/clientes/{{pruebaId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -284,7 +301,7 @@
               }
             ],
             "body": {
-              "raw": "{\"nombre\":\"José Lema\",\"genero\":\"MASCULINO\",\"edad\":36,\"identificacion\":\"1710034065\",\"direccion\":\"Otavalo sn y principal\",\"telefono\":\"098254785\",\"contrasena\":\"1234\",\"estado\":true}",
+              "raw": "{\"nombre\":\"Ana Prueba\",\"genero\":\"FEMENINO\",\"edad\":29,\"identificacion\":\"{{identificacionPrueba}}\",\"direccion\":\"Quito norte\",\"telefono\":\"0990000000\",\"contrasena\":\"4321\",\"estado\":true}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -309,7 +326,7 @@
           ],
           "request": {
             "method": "PATCH",
-            "url": "{{clientes}}/api/clientes/{{joseId}}",
+            "url": "{{clientes}}/api/clientes/{{pruebaId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -328,7 +345,7 @@
           }
         },
         {
-          "name": "cliente-desactivar Juan Osorio (DELETE logico)",
+          "name": "cliente-desactivar el de prueba (DELETE logico)",
           "event": [
             {
               "script": {
@@ -342,11 +359,11 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{clientes}}/api/clientes/{{juanId}}"
+            "url": "{{clientes}}/api/clientes/{{pruebaId}}"
           }
         },
         {
-          "name": "cliente-juan Osorio sigue existiendo, inactivo",
+          "name": "cliente-el de prueba sigue existiendo, inactivo",
           "event": [
             {
               "script": {
@@ -361,7 +378,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{clientes}}/api/clientes/{{juanId}}"
+            "url": "{{clientes}}/api/clientes/{{pruebaId}}"
           }
         }
       ]
@@ -668,7 +685,7 @@
               }
             ],
             "body": {
-              "raw": "{\"usuario\":\"1798765432\",\"contrasena\":\"1245\"}",
+              "raw": "{\"usuario\":\"{{identificacionPrueba}}\",\"contrasena\":\"4321\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -808,7 +825,7 @@
       "name": "5. Cuentas",
       "item": [
         {
-          "name": "cliente-reactivar Juan Osorio",
+          "name": "cliente-reactivar el de prueba",
           "event": [
             {
               "script": {
@@ -822,7 +839,7 @@
           ],
           "request": {
             "method": "PATCH",
-            "url": "{{clientes}}/api/clientes/{{juanId}}",
+            "url": "{{clientes}}/api/clientes/{{pruebaId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -841,16 +858,17 @@
           }
         },
         {
-          "name": "cuenta-crear 478758 Ahorros Jose",
+          "name": "cuenta-crear cuenta de prueba",
           "event": [
             {
+              "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));"
-                ],
-                "type": "text/javascript"
-              },
-              "listen": "test"
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('numeroPrueba', pm.response.json().numeroCuenta);"
+                ]
+              }
             },
             {
               "script": {
@@ -873,7 +891,7 @@
               }
             ],
             "body": {
-              "raw": "{\"numeroCuenta\":\"478758\",\"clienteId\":\"{{joseId}}\",\"tipo\":\"AHORROS\",\"saldoInicial\":2000,\"estado\":true}",
+              "raw": "{\"numeroCuenta\":\"{{$timestamp}}\",\"clienteId\":\"{{pruebaId}}\",\"tipo\":\"CORRIENTE\",\"saldoInicial\":1000,\"estado\":true}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -884,135 +902,98 @@
           }
         },
         {
-          "name": "cuenta-crear 225487 Corriente Marianela",
+          "name": "cuenta-consultar 478758 Ahorros Jose",
           "event": [
             {
+              "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));"
-                ],
-                "type": "text/javascript"
-              },
-              "listen": "test"
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('saldoInicial = 2000', () => pm.expect(pm.response.json().saldoInicial).to.eql(2000));"
+                ]
+              }
             }
           ],
           "request": {
-            "method": "POST",
-            "url": "{{cuentas}}/api/cuentas",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "raw": "{\"numeroCuenta\":\"225487\",\"clienteId\":\"{{marianelaId}}\",\"tipo\":\"CORRIENTE\",\"saldoInicial\":100,\"estado\":true}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              },
-              "mode": "raw"
-            }
+            "method": "GET",
+            "url": "{{cuentas}}/api/cuentas/478758"
           }
         },
         {
-          "name": "cuenta-crear 495878 Ahorros Juan",
+          "name": "cuenta-consultar 225487 Corriente Marianela",
           "event": [
             {
+              "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));"
-                ],
-                "type": "text/javascript"
-              },
-              "listen": "test"
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('saldoInicial = 100', () => pm.expect(pm.response.json().saldoInicial).to.eql(100));"
+                ]
+              }
             }
           ],
           "request": {
-            "method": "POST",
-            "url": "{{cuentas}}/api/cuentas",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "raw": "{\"numeroCuenta\":\"495878\",\"clienteId\":\"{{juanId}}\",\"tipo\":\"AHORROS\",\"saldoInicial\":0,\"estado\":true}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              },
-              "mode": "raw"
-            }
+            "method": "GET",
+            "url": "{{cuentas}}/api/cuentas/225487"
           }
         },
         {
-          "name": "cuenta-crear 496825 Ahorros Marianela",
+          "name": "cuenta-consultar 495878 Ahorros Juan",
           "event": [
             {
+              "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));"
-                ],
-                "type": "text/javascript"
-              },
-              "listen": "test"
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('saldoInicial = 0', () => pm.expect(pm.response.json().saldoInicial).to.eql(0));"
+                ]
+              }
             }
           ],
           "request": {
-            "method": "POST",
-            "url": "{{cuentas}}/api/cuentas",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "raw": "{\"numeroCuenta\":\"496825\",\"clienteId\":\"{{marianelaId}}\",\"tipo\":\"AHORROS\",\"saldoInicial\":540,\"estado\":true}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              },
-              "mode": "raw"
-            }
+            "method": "GET",
+            "url": "{{cuentas}}/api/cuentas/495878"
           }
         },
         {
-          "name": "cuenta-crear 585545 Corriente Jose",
+          "name": "cuenta-consultar 496825 Ahorros Marianela",
           "event": [
             {
+              "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));"
-                ],
-                "type": "text/javascript"
-              },
-              "listen": "test"
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('saldoInicial = 540', () => pm.expect(pm.response.json().saldoInicial).to.eql(540));"
+                ]
+              }
             }
           ],
           "request": {
-            "method": "POST",
-            "url": "{{cuentas}}/api/cuentas",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
+            "method": "GET",
+            "url": "{{cuentas}}/api/cuentas/496825"
+          }
+        },
+        {
+          "name": "cuenta-consultar 585545 Corriente Jose",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('saldoInicial = 1000', () => pm.expect(pm.response.json().saldoInicial).to.eql(1000));"
+                ]
               }
-            ],
-            "body": {
-              "raw": "{\"numeroCuenta\":\"585545\",\"clienteId\":\"{{joseId}}\",\"tipo\":\"CORRIENTE\",\"saldoInicial\":1000,\"estado\":true}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              },
-              "mode": "raw"
             }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{cuentas}}/api/cuentas/585545"
           }
         },
         {
@@ -1066,7 +1047,7 @@
           ],
           "request": {
             "method": "PUT",
-            "url": "{{cuentas}}/api/cuentas/585545",
+            "url": "{{cuentas}}/api/cuentas/{{numeroPrueba}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -1099,7 +1080,7 @@
           ],
           "request": {
             "method": "PATCH",
-            "url": "{{cuentas}}/api/cuentas/585545",
+            "url": "{{cuentas}}/api/cuentas/{{numeroPrueba}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -1428,7 +1409,7 @@
           }
         },
         {
-          "name": "cuenta-movimiento primero en 585545",
+          "name": "cuenta-movimiento primero en la cuenta de prueba",
           "event": [
             {
               "script": {
@@ -1451,7 +1432,7 @@
               }
             ],
             "body": {
-              "raw": "{\"numeroCuenta\":\"585545\",\"valor\":100}",
+              "raw": "{\"numeroCuenta\":\"{{numeroPrueba}}\",\"valor\":100}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1462,7 +1443,7 @@
           }
         },
         {
-          "name": "cuenta-movimiento segundo en 585545",
+          "name": "cuenta-movimiento segundo en la cuenta de prueba",
           "event": [
             {
               "script": {
@@ -1485,7 +1466,7 @@
               }
             ],
             "body": {
-              "raw": "{\"numeroCuenta\":\"585545\",\"valor\":50}",
+              "raw": "{\"numeroCuenta\":\"{{numeroPrueba}}\",\"valor\":50}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1615,7 +1596,7 @@
           }
         },
         {
-          "name": "cuenta-desactivar 585545",
+          "name": "cuenta-desactivar la de prueba",
           "event": [
             {
               "script": {
@@ -1629,7 +1610,7 @@
           ],
           "request": {
             "method": "PATCH",
-            "url": "{{cuentas}}/api/cuentas/585545",
+            "url": "{{cuentas}}/api/cuentas/{{numeroPrueba}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -1670,7 +1651,7 @@
               }
             ],
             "body": {
-              "raw": "{\"numeroCuenta\":\"585545\",\"valor\":10}",
+              "raw": "{\"numeroCuenta\":\"{{numeroPrueba}}\",\"valor\":10}",
               "options": {
                 "raw": {
                   "language": "json"
