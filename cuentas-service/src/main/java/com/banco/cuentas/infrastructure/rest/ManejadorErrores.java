@@ -36,6 +36,9 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ManejadorErrores.class);
 
+    /** Identificador estable para quien consume la API: el texto puede cambiar, este no. */
+    private static final String CODIGO_SALDO_NO_DISPONIBLE = "SALDO_NO_DISPONIBLE";
+
     @ExceptionHandler({CuentaNoEncontradaException.class, MovimientoNoEncontradoException.class,
             ClienteNoEncontradoException.class})
     ProblemDetail noEncontrado(RuntimeException error) {
@@ -49,8 +52,14 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     }
 
     /** La petición es correcta, pero una regla del negocio la impide. */
-    @ExceptionHandler({SaldoNoDisponibleException.class, CuentaInactivaException.class,
-            ClienteNoDisponibleException.class})
+    @ExceptionHandler(SaldoNoDisponibleException.class)
+    ProblemDetail saldoNoDisponible(SaldoNoDisponibleException error) {
+        ProblemDetail problema = reglaDeNegocio(error);
+        problema.setProperty("codigo", CODIGO_SALDO_NO_DISPONIBLE);
+        return problema;
+    }
+
+    @ExceptionHandler({CuentaInactivaException.class, ClienteNoDisponibleException.class})
     ProblemDetail reglaDeNegocio(RuntimeException error) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, error.getMessage());
     }
