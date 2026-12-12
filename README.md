@@ -69,6 +69,27 @@ En PowerShell, antes de compilar:
 $env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\Users\Public -Dfile.encoding=COMPAT'
 ```
 
+## API de cuentas y movimientos
+
+Base: `http://localhost:8082/api`. Usa el mismo token que entrega `clientes-service`.
+
+| Verbo | Ruta | Acción |
+|---|---|---|
+| POST, GET | `/cuentas` | Crear y listar (`?clienteId=`) |
+| GET, PUT, PATCH | `/cuentas/{numeroCuenta}` | Consultar y cambiar tipo o estado |
+| POST | `/movimientos` | Registrar: valor positivo deposita, negativo retira |
+| GET | `/movimientos?numeroCuenta=` | Listar los de una cuenta |
+| GET, PUT | `/movimientos/{movimientoId}` | Consultar y corregir |
+
+Reglas:
+
+- Todavía no se valida que haya saldo suficiente: esa regla es F3 y va en la siguiente rama.
+- El saldo solo cambia con movimientos; la fila de la cuenta se bloquea para que dos
+  operaciones simultáneas no la descuadren.
+- Solo se puede corregir el último movimiento de una cuenta; se guarda el valor original.
+- No hay borrado: las cuentas se desactivan con `estado=false`.
+- El rol `CLIENTE` solo consulta sus propias cuentas y movimientos.
+- Todavía no se comprueba que el `clienteId` exista: llegará con la comunicación asíncrona.
 ## Cambios de esquema
 
 `BaseDatos.sql` solo se ejecuta con la base vacía. Si cambió:

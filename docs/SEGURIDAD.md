@@ -1,6 +1,6 @@
 # Seguridad (OWASP Top 10:2025)
 
-Estado de `clientes-service`. `cuentas-service` validará los mismos tokens cuando tenga API.
+Estado de los dos servicios. `clientes-service` emite el token y `cuentas-service` solo lo valida.
 
 ## Autenticación y permisos
 
@@ -9,7 +9,7 @@ Estado de `clientes-service`. `cuentas-service` validará los mismos tokens cuan
 | Rol | Puede |
 |---|---|
 | `ADMIN` | Administrar todos los clientes |
-| `CLIENTE` | Consultar solo su propio registro |
+| `CLIENTE` | Consultar solo su registro, sus cuentas y sus movimientos |
 
 El administrador se define con `ADMIN_USER` y `ADMIN_PASSWORD`. El cliente entra con su identificación.
 
