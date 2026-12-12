@@ -6,6 +6,8 @@ import com.banco.clientes.application.port.out.CifradorContrasena;
 import com.banco.clientes.application.port.out.ClienteRepository;
 import com.banco.clientes.application.port.out.ControlIntentos;
 import com.banco.clientes.application.port.out.EmisorToken;
+import com.banco.clientes.application.port.out.RegistroEventos;
+import com.banco.clientes.application.port.out.Transaccion;
 import com.banco.clientes.application.service.AutenticacionService;
 import com.banco.clientes.application.service.ClienteService;
 import com.banco.clientes.infrastructure.security.ControlIntentosEnMemoria;
@@ -19,8 +21,9 @@ public class CasosDeUsoConfig {
 
     @Bean
     GestionarClientes gestionarClientes(
-            ClienteRepository repositorio, CifradorContrasena cifrador) {
-        return new ClienteService(repositorio, cifrador);
+            ClienteRepository repositorio, CifradorContrasena cifrador,
+            RegistroEventos eventos, Transaccion transaccion) {
+        return new ClienteService(repositorio, cifrador, eventos, transaccion);
     }
 
     @Bean

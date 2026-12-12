@@ -39,7 +39,8 @@ public class SeguridadConfig {
                 .authorizeHttpRequests(reglas -> reglas
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
                         // El caso de uso limita al cliente a sus propias cuentas.
-                        .requestMatchers(HttpMethod.GET, "/api/cuentas/**", "/api/movimientos/**")
+                        .requestMatchers(HttpMethod.GET, "/api/cuentas/**", "/api/movimientos/**",
+                                "/api/reportes")
                         .hasAnyRole(ADMIN, CLIENTE)
                         .requestMatchers("/api/cuentas/**", "/api/movimientos/**").hasRole(ADMIN)
                         .anyRequest().denyAll())

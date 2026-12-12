@@ -12,6 +12,8 @@ import com.banco.clientes.application.port.in.CambiosCliente;
 import com.banco.clientes.application.port.in.ComandoCliente;
 import com.banco.clientes.application.port.out.CifradorContrasena;
 import com.banco.clientes.application.port.out.ClienteRepository;
+import com.banco.clientes.application.port.out.RegistroEventos;
+import com.banco.clientes.application.port.out.Transaccion;
 import com.banco.clientes.application.service.ClienteService;
 import com.banco.clientes.domain.exception.ClienteDuplicadoException;
 import com.banco.clientes.domain.exception.ClienteNoEncontradoException;
@@ -20,13 +22,22 @@ import com.banco.clientes.domain.model.DatosPersona;
 import com.banco.clientes.domain.model.Genero;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 class ClienteServiceTest {
 
     private final ClienteRepository repositorio = mock(ClienteRepository.class);
     private final CifradorContrasena cifrador = new CifradorFalso();
-    private final ClienteService servicio = new ClienteService(repositorio, cifrador);
+    private final RegistroEventos eventos = mock(RegistroEventos.class);
+    private final Transaccion directa = new Transaccion() {
+        @Override
+        public <T> T ejecutar(Supplier<T> bloque) {
+            return bloque.get();
+        }
+    };
+    private final ClienteService servicio =
+            new ClienteService(repositorio, cifrador, eventos, directa);
 
     private final DatosPersona datos = new DatosPersona(
             "Juan Osorio", Genero.MASCULINO, 28, "1710034065", "13 de junio y equinoccial", "098874587");
@@ -38,6 +49,7 @@ class ClienteServiceTest {
         Cliente creado = servicio.crear(new ComandoCliente(datos, "1245", true));
 
         assertThat(creado.getContrasenaCifrada()).isEqualTo("cifrada:1245");
+        verify(eventos).clienteCambiado(creado);
     }
 
     @Test

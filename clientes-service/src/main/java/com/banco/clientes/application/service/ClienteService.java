@@ -6,6 +6,8 @@ import com.banco.clientes.application.port.in.GestionarClientes;
 import com.banco.clientes.application.port.out.CifradorContrasena;
 import com.banco.clientes.application.port.out.ClienteRepository;
 import com.banco.clientes.application.port.out.Pagina;
+import com.banco.clientes.application.port.out.RegistroEventos;
+import com.banco.clientes.application.port.out.Transaccion;
 import com.banco.clientes.domain.exception.ClienteDuplicadoException;
 import com.banco.clientes.domain.exception.ClienteNoEncontradoException;
 import com.banco.clientes.domain.model.Cliente;
@@ -17,10 +19,15 @@ public class ClienteService implements GestionarClientes {
 
     private final ClienteRepository repositorio;
     private final CifradorContrasena cifrador;
+    private final RegistroEventos eventos;
+    private final Transaccion transaccion;
 
-    public ClienteService(ClienteRepository repositorio, CifradorContrasena cifrador) {
+    public ClienteService(ClienteRepository repositorio, CifradorContrasena cifrador,
+            RegistroEventos eventos, Transaccion transaccion) {
         this.repositorio = repositorio;
         this.cifrador = cifrador;
+        this.eventos = eventos;
+        this.transaccion = transaccion;
     }
 
     @Override
@@ -28,7 +35,7 @@ public class ClienteService implements GestionarClientes {
         verificarIdentificacionLibre(comando.datos().identificacion());
         Cliente cliente = Cliente.nuevo(
                 comando.datos(), cifrador.cifrar(comando.contrasena()), comando.estado());
-        return repositorio.guardar(cliente);
+        return guardarYAvisar(cliente);
     }
 
     @Override
@@ -48,7 +55,7 @@ public class ClienteService implements GestionarClientes {
         cambiarDatos(cliente, comando.datos());
         cliente.cambiarContrasena(cifrador.cifrar(comando.contrasena()));
         cliente.cambiarEstado(comando.estado());
-        return repositorio.guardar(cliente);
+        return guardarYAvisar(cliente);
     }
 
     @Override
@@ -68,7 +75,7 @@ public class ClienteService implements GestionarClientes {
         if (cambios.estado() != null) {
             cliente.cambiarEstado(cambios.estado());
         }
-        return repositorio.guardar(cliente);
+        return guardarYAvisar(cliente);
     }
 
     @Override
@@ -76,8 +83,17 @@ public class ClienteService implements GestionarClientes {
         Cliente cliente = obtener(clienteId);
         if (cliente.isEstado()) {
             cliente.cambiarEstado(false);
-            repositorio.guardar(cliente);
+            guardarYAvisar(cliente);
         }
+    }
+
+    /** El cliente y su evento se guardan juntos o no se guarda nada (outbox). */
+    private Cliente guardarYAvisar(Cliente cliente) {
+        return transaccion.ejecutar(() -> {
+            Cliente guardado = repositorio.guardar(cliente);
+            eventos.clienteCambiado(guardado);
+            return guardado;
+        });
     }
 
     private void cambiarDatos(Cliente cliente, DatosPersona nuevos) {

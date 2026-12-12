@@ -1,5 +1,7 @@
 package com.banco.cuentas.infrastructure.rest;
 
+import com.banco.cuentas.domain.exception.ClienteNoDisponibleException;
+import com.banco.cuentas.domain.exception.ClienteNoEncontradoException;
 import com.banco.cuentas.domain.exception.ConflictoConcurrenciaException;
 import com.banco.cuentas.domain.exception.CuentaDuplicadaException;
 import com.banco.cuentas.domain.exception.CuentaInactivaException;
@@ -34,7 +36,8 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ManejadorErrores.class);
 
-    @ExceptionHandler({CuentaNoEncontradaException.class, MovimientoNoEncontradoException.class})
+    @ExceptionHandler({CuentaNoEncontradaException.class, MovimientoNoEncontradoException.class,
+            ClienteNoEncontradoException.class})
     ProblemDetail noEncontrado(RuntimeException error) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, error.getMessage());
     }
@@ -46,7 +49,8 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     }
 
     /** La petición es correcta, pero una regla del negocio la impide. */
-    @ExceptionHandler({SaldoNoDisponibleException.class, CuentaInactivaException.class})
+    @ExceptionHandler({SaldoNoDisponibleException.class, CuentaInactivaException.class,
+            ClienteNoDisponibleException.class})
     ProblemDetail reglaDeNegocio(RuntimeException error) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, error.getMessage());
     }

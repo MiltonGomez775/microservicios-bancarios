@@ -90,7 +90,25 @@ Reglas:
 - Solo se puede corregir el último movimiento de una cuenta; se guarda el valor original.
 - No hay borrado: las cuentas se desactivan con `estado=false`.
 - El rol `CLIENTE` solo consulta sus propias cuentas y movimientos.
-- Todavía no se comprueba que el `clienteId` exista: llegará con la comunicación asíncrona.
+- Solo se abren cuentas a clientes que existen y están activos; si no, responde 422.
+
+## Comunicación asíncrona
+
+`cuentas-service` no llama a `clientes-service`: recibe sus cambios por Kafka (topic `clientes.eventos`).
+
+1. Al crear o cambiar un cliente, se guardan juntos el cliente y el evento (tabla `outbox`).
+2. Un proceso publica los pendientes cada 500 ms. Si Kafka está caído, se envían al volver.
+3. `cuentas-service` guarda una copia (`cliente_referencia`). Ignora eventos repetidos o atrasados.
+4. Un mensaje que no se puede procesar va a `clientes.eventos-dlt`.
+
+La consistencia es eventual: un cliente recién creado tarda un instante en estar disponible.
+
+## Reporte de estado de cuenta
+
+`GET http://localhost:8082/api/reportes?fecha=2022-02-01,2022-02-28&cliente={clienteId}`
+
+Devuelve las cuentas del cliente con su saldo y los movimientos del rango (fechas inclusivas,
+hora de Ecuador, máximo 366 días). `ADMIN` consulta cualquiera; `CLIENTE`, solo el suyo.
 ## Cambios de esquema
 
 `BaseDatos.sql` solo se ejecuta con la base vacía. Si cambió:

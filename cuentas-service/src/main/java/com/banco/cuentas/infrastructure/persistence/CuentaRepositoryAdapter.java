@@ -5,6 +5,7 @@ import com.banco.cuentas.application.port.out.Pagina;
 import com.banco.cuentas.domain.exception.ConflictoConcurrenciaException;
 import com.banco.cuentas.domain.exception.CuentaDuplicadaException;
 import com.banco.cuentas.domain.model.Cuenta;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -45,6 +46,13 @@ public class CuentaRepositoryAdapter implements CuentaRepository {
     @Override
     public Optional<Cuenta> buscarParaActualizar(String numeroCuenta) {
         return jpa.bloquear(numeroCuenta).map(CuentaEntity::aDominio);
+    }
+
+    @Override
+    public List<Cuenta> deCliente(UUID clienteId) {
+        return jpa.findByClienteIdOrderById(clienteId).stream()
+                .map(CuentaEntity::aDominio)
+                .toList();
     }
 
     @Override
