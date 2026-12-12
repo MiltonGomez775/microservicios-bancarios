@@ -10,3 +10,23 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
+    hibernate:
+      # El esquema lo define BaseDatos.sql; Hibernate solo lo comprueba.
+      ddl-auto: validate
+  jackson:
+    deserialization:
+      # Rechaza campos desconocidos en lugar de ignorarlos.
+      fail-on-unknown-properties: true
+  web:
+    locale: es
+    locale-resolver: fixed
+    resources:
+      add-mappings: false
+
+app:
+  jwt:
+    secreto: ${JWT_SECRET}
+    # Los tokens los emite clientes-service.
+    emisor: clientes-service
+    audiencia: microservicios-bancarios
+    duracion: 15m

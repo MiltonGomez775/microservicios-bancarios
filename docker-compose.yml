@@ -73,6 +73,7 @@ services:
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/cuentas_db
+      JWT_SECRET: ${JWT_SECRET:?falta en .env}
     ports:
       - "127.0.0.1:8082:8082"
     depends_on:
