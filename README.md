@@ -83,7 +83,8 @@ Base: `http://localhost:8082/api`. Usa el mismo token que entrega `clientes-serv
 
 Reglas:
 
-- Todavía no se valida que haya saldo suficiente: esa regla es F3 y va en la siguiente rama.
+- Si un retiro o una corrección deja el saldo en negativo, responde 422 con `Saldo no disponible`
+  y no se guarda nada.
 - El saldo solo cambia con movimientos; la fila de la cuenta se bloquea para que dos
   operaciones simultáneas no la descuadren.
 - Solo se puede corregir el último movimiento de una cuenta; se guarda el valor original.

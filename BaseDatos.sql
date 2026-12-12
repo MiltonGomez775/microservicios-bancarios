@@ -34,7 +34,7 @@ CREATE TABLE cuenta (
     cliente_id       UUID          NOT NULL,
     tipo             VARCHAR(20)   NOT NULL CHECK (tipo IN ('AHORROS', 'CORRIENTE')),
     saldo_inicial    NUMERIC(14, 2) NOT NULL CHECK (saldo_inicial >= 0),
-    saldo_disponible NUMERIC(14, 2) NOT NULL,
+    saldo_disponible NUMERIC(14, 2) NOT NULL CHECK (saldo_disponible >= 0),
     estado           BOOLEAN       NOT NULL
 );
 
@@ -47,7 +47,7 @@ CREATE TABLE movimiento (
     fecha              TIMESTAMPTZ   NOT NULL,
     tipo               VARCHAR(20)   NOT NULL CHECK (tipo IN ('DEPOSITO', 'RETIRO')),
     valor              NUMERIC(14, 2) NOT NULL CHECK (valor <> 0),
-    saldo              NUMERIC(14, 2) NOT NULL,
+    saldo              NUMERIC(14, 2) NOT NULL CHECK (saldo >= 0),
     valor_original     NUMERIC(14, 2),
     fecha_modificacion TIMESTAMPTZ
 );

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.banco.cuentas.domain.exception.CuentaInactivaException;
 import com.banco.cuentas.domain.exception.DatoInvalidoException;
+import com.banco.cuentas.domain.exception.SaldoNoDisponibleException;
 import com.banco.cuentas.domain.model.Cuenta;
 import com.banco.cuentas.domain.model.Movimiento;
 import com.banco.cuentas.domain.model.TipoCuenta;
@@ -69,5 +70,26 @@ class CuentaTest {
         assertThat(cuenta.getSaldoDisponible()).isEqualByComparingTo("800");
         assertThat(movimiento.getSaldo()).isEqualByComparingTo("800");
         assertThat(movimiento.getValorOriginal()).isEqualByComparingTo("-300");
+    }
+
+    @Test
+    void sinSaldoSuficienteAvisaYNoCambiaNada() {
+        Cuenta cuenta = cuenta("100", true);
+
+        assertThatThrownBy(() -> cuenta.registrar(new BigDecimal("-100.01"), ahora))
+                .isInstanceOf(SaldoNoDisponibleException.class)
+                .hasMessage("Saldo no disponible");
+        assertThat(cuenta.getSaldoDisponible()).isEqualByComparingTo("100");
+    }
+
+    @Test
+    void unaCorreccionTampocoPuedeDejarElSaldoEnNegativo() {
+        Cuenta cuenta = cuenta("100", true);
+        Movimiento movimiento = cuenta.registrar(new BigDecimal("-50"), ahora);
+
+        assertThatThrownBy(() -> cuenta.corregir(movimiento, new BigDecimal("-200"), ahora))
+                .isInstanceOf(SaldoNoDisponibleException.class);
+        assertThat(cuenta.getSaldoDisponible()).isEqualByComparingTo("50");
+        assertThat(movimiento.getValor()).isEqualByComparingTo("-50");
     }
 }
