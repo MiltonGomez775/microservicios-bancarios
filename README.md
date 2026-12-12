@@ -99,7 +99,11 @@ Reglas:
 1. Al crear o cambiar un cliente, se guardan juntos el cliente y el evento (tabla `outbox`).
 2. Un proceso publica los pendientes cada 500 ms. Si Kafka está caído, se envían al volver.
 3. `cuentas-service` guarda una copia (`cliente_referencia`). Ignora eventos repetidos o atrasados.
-4. Un mensaje que no se puede procesar va a `clientes.eventos-dlt`.
+4. Un mensaje que no se puede procesar va a `clientes.eventos-dlt` y deja un log `EVENTO_EN_DLT`.
+
+Kafka pide usuario y clave (SASL). `clientes` solo publica, `cuentas` solo lee y escribe en la
+cola de errores, y el contenedor `kafka-init` crea los topics y los permisos (`kafka/init.sh`).
+Las claves están en `.env` (`KAFKA_*_PASSWORD`, ver `.env.example`).
 
 La consistencia es eventual: un cliente recién creado tarda un instante en estar disponible.
 

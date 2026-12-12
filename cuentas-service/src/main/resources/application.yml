@@ -4,6 +4,13 @@ server:
 spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    security:
+      protocol: SASL_PLAINTEXT
+    properties:
+      "[sasl.mechanism]": PLAIN
+      "[sasl.jaas.config]": >-
+        org.apache.kafka.common.security.plain.PlainLoginModule required
+        username="cuentas" password="${KAFKA_PASSWORD}";
     consumer:
       group-id: cuentas-service
       # Un servicio nuevo lee los eventos desde el principio.
