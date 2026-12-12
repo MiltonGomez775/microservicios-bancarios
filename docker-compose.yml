@@ -50,8 +50,11 @@ services:
     environment:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/clientes_db
+      JWT_SECRET: ${JWT_SECRET:?falta en .env}
+      ADMIN_USER: ${ADMIN_USER:?falta en .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?falta en .env}
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     depends_on:
       postgres:
         condition: service_healthy
@@ -71,7 +74,7 @@ services:
       <<: *service-env
       DB_URL: jdbc:postgresql://postgres:5432/cuentas_db
     ports:
-      - "8082:8082"
+      - "127.0.0.1:8082:8082"
     depends_on:
       postgres:
         condition: service_healthy

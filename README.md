@@ -30,3 +30,46 @@ Para detener: `docker compose down`. Con `-v` también borra los datos y
 ```bash
 ./gradlew build
 ```
+
+## Autenticación
+
+`POST /api/auth/login` con `{"usuario": "...", "contrasena": "..."}` devuelve el token.
+Envíalo como `Authorization: Bearer <token>`. El usuario administrador y su clave de
+desarrollo están en `.env.example`. La colección de Postman hace el login sola:
+ejecútala completa y en orden.
+Puedes importar además `postman/local.postman_environment.json` y seleccionarlo como
+environment; es opcional, la colección ya trae esas variables.
+
+Contraseñas de clientes: de 4 a 64 caracteres, para admitir las del enunciado (`1234`, `5678`,
+`1245`). En producción se exigiría una política más fuerte.
+
+Todas las respuestas de error usan `ProblemDetail` e incluyen `fecha` (hora de Ecuador).
+
+## API de clientes
+
+Base: `http://localhost:8081/api/clientes`
+
+| Verbo | Ruta | Acción |
+|---|---|---|
+| POST | `/api/clientes` | Crear |
+| GET | `/api/clientes?pagina=0&tamano=20` | Listar |
+| GET | `/api/clientes/{clienteId}` | Obtener |
+| PUT | `/api/clientes/{clienteId}` | Reemplazar |
+| PATCH | `/api/clientes/{clienteId}` | Cambiar solo los campos enviados |
+| DELETE | `/api/clientes/{clienteId}` | Desactivar (borrado lógico, `estado=false`) |
+
+Controles de seguridad y pendientes: [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
+
+### Problema conocido en Windows
+
+Si la ruta del usuario o del proyecto tiene tildes, `./gradlew` puede fallar.
+En PowerShell, antes de compilar:
+
+```powershell
+$env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\Users\Public -Dfile.encoding=COMPAT'
+```
+
+## Cambios de esquema
+
+`BaseDatos.sql` solo se ejecuta con la base vacía. Si cambió:
+`docker compose down -v` (borra los datos) y vuelve a levantar.
