@@ -31,6 +31,20 @@ Para detener: `docker compose down`. Con `-v` también borra los datos y
 ./gradlew build
 ```
 
+- **Unitarias:** dominio (`ClienteTest`, `CuentaTest`), casos de uso y reglas de arquitectura.
+- **Integración:** `EstadoCuentaIntegracionTest` levanta PostgreSQL y Kafka con Testcontainers y
+  recorre evento de cliente, cuenta, movimientos, saldo y reporte. Necesita Docker abierto; sin
+  Docker se omite (aparece como `skipped`).
+
+**Cobertura:** `./gradlew build` genera con JaCoCo el informe de cada servicio en
+`<servicio>/build/reports/jacoco/test/html/index.html`.
+
+Solo la de integración:
+
+```bash
+./gradlew :cuentas-service:test --tests '*IntegracionTest'
+```
+
 ## Autenticación
 
 `POST /api/auth/login` con `{"usuario": "...", "contrasena": "..."}` devuelve el token.
